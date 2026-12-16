@@ -73,40 +73,51 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans text-academic-ink antialiased selection:bg-academic-navy selection:text-white">
-  <!-- Верхняя академическая панель -->
+  <!-- Верхняя академическая панель с игровой механикой -->
   <header class="sticky top-0 z-30 bg-academic-surface/95 backdrop-blur border-b border-academic-border shadow-soft">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-academic-navy">
             <span class="px-2.5 py-0.5 rounded-full bg-academic-navySoft border border-academic-navy/15">
-              Глава 70–71 ГК РФ • Практика и акты 2024–2026 гг.
+              Квест по 120 темам • Глава 70–71 ГК РФ
+            </span>
+            <span id="rankBadge" class="px-2.5 py-0.5 rounded-full bg-academic-amberSoft text-academic-amber border border-academic-amber/25 font-semibold">
+              Ранг: Стажёр практики
             </span>
             <span id="activeModeBadge" class="px-2.5 py-0.5 rounded-full bg-academic-subtle text-academic-muted border border-academic-border">
-              Режим: Все темы (1–120)
+              Режим: Блоки и темы
             </span>
           </div>
           <h1 class="font-serif text-xl sm:text-2xl font-bold text-academic-ink tracking-tight mt-1">
-            Авторское право: глубокий разбор тем к зачёту
+            Авторское право: игровой тренажёр к зачёту
           </h1>
         </div>
 
-        <!-- Быстрые действия и прогресс -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div class="flex items-center gap-2 bg-academic-subtle/80 border border-academic-border rounded-xl px-3 py-1.5 text-xs sm:text-sm">
-            <span class="text-academic-muted">Освоено:</span>
-            <strong id="headerMastered" class="text-academic-forest font-semibold">0 / 120</strong>
+        <!-- Игровые показатели, подсказки и библиотека ошибок -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div class="flex items-center gap-2.5 bg-academic-subtle/80 border border-academic-border rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+            <span>XP: <strong id="headerXp" class="text-academic-navy font-bold">0</strong></span>
             <span class="text-academic-border">|</span>
-            <span class="text-academic-muted">Ошибок:</span>
-            <strong id="headerMistakes" class="text-academic-burgundy font-semibold">0</strong>
+            <span>Серия: <strong id="headerStreak" class="text-academic-amber font-bold">0</strong>🔥</span>
+            <span class="text-academic-border">|</span>
+            <span>Освоено: <strong id="headerMastered" class="text-academic-forest font-semibold">0/120</strong></span>
           </div>
+
+          <button
+            id="btnBlitzMode"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-academic-navy bg-academic-navy text-white hover:bg-academic-navyHover transition cursor-pointer"
+          >
+            ⚡ Блиц-раунд
+          </button>
 
           <button
             id="btnToggleMistakes"
             type="button"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-academic-burgundy/30 bg-academic-burgundySoft text-academic-burgundy hover:bg-academic-burgundy hover:text-white transition cursor-pointer"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-academic-burgundy/30 bg-academic-burgundySoft text-academic-burgundy hover:bg-academic-burgundy hover:text-white transition cursor-pointer"
           >
-            Работа над ошибками (<span id="mistakesCountBtn">0</span>)
+            Библиотека ошибок (<span id="mistakesCountBtn">0</span>)
           </button>
 
           <button
@@ -115,12 +126,12 @@
             class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-academic-border bg-academic-surface text-academic-muted hover:text-academic-ink hover:bg-academic-subtle transition cursor-pointer"
             title="Сбросить сохранённый прогресс"
           >
-            Сбросить прогресс
+            Сброс
           </button>
         </div>
       </div>
 
-      <!-- Полоса общего прогресса -->
+      <!-- Полоса прогресса уровня -->
       <div class="mt-3">
         <div class="w-full h-2 rounded-full bg-academic-subtle overflow-hidden border border-academic-border/70">
           <div id="overallProgressBar" class="h-full bg-academic-navy transition-all duration-300" style="width: 0%"></div>
@@ -129,14 +140,31 @@
     </div>
   </header>
 
-  <!-- Панель фильтров, поиска и навигации -->
+  <!-- Навигация по блокам, фильтры и поиск -->
   <section class="bg-academic-bg border-b border-academic-border">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <!-- Карточки тематических блоков -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-academic-muted">
+            Тематические блоки программы (выберите блок для фокусировки)
+          </span>
+          <button
+            id="btnShowAllBlocks"
+            type="button"
+            class="text-xs font-semibold text-academic-navy hover:underline cursor-pointer"
+          >
+            Показать все 8 блоков
+          </button>
+        </div>
+        <div id="blocksCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
         <!-- Фильтр по тематическому блоку -->
         <div class="md:col-span-5">
           <label for="blockFilter" class="block text-xs font-medium text-academic-muted mb-1">
-            Тематический блок (раздел программы)
+            Тематический блок
           </label>
           <select
             id="blockFilter"
@@ -146,16 +174,16 @@
           </select>
         </div>
 
-        <!-- Поиск по номеру, названию, статье ГК РФ или тексту -->
+        <!-- Поиск по номеру, названию или ключевому слову -->
         <div class="md:col-span-5">
           <label for="searchInput" class="block text-xs font-medium text-academic-muted mb-1">
-            Поиск по номеру (1–120), теме, норме ГК РФ или ключевому слову
+            Поиск по номеру темы (1–120), названию или сюжету
           </label>
           <div class="relative">
             <input
               id="searchInput"
               type="text"
-              placeholder="Например: 65, цитирование, ст. 1295, маркетплейс, ИИ..."
+              placeholder="Например: 65, цитирование, маркетплейс, нейросеть, репост..."
               class="w-full rounded-xl border border-academic-border bg-academic-surface pl-3.5 pr-9 py-2.5 text-sm text-academic-ink placeholder:text-academic-muted/70 focus:outline-none focus:ring-2 focus:ring-academic-navy/30 focus:border-academic-navy"
             />
             <button
@@ -172,7 +200,7 @@
         <!-- Фильтр по статусу освоения -->
         <div class="md:col-span-2">
           <label for="statusFilter" class="block text-xs font-medium text-academic-muted mb-1">
-            Статус темы
+            Статус
           </label>
           <select
             id="statusFilter"
@@ -180,8 +208,8 @@
           >
             <option value="ALL">Все статусы</option>
             <option value="UNANSWERED">Не решены</option>
-            <option value="CORRECT">Верно</option>
-            <option value="WRONG">С ошибкой</option>
+            <option value="CORRECT">Освоено</option>
+            <option value="WRONG">В ошибках</option>
           </select>
         </div>
       </div>
@@ -190,17 +218,17 @@
       <div class="bg-academic-surface border border-academic-border rounded-2xl p-3 shadow-soft">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-academic-muted">
-            Навигатор по темам № 1–120 (<span id="visibleTopicsCount">120</span> в выборке)
+            Карта тем № 1–120 (<span id="visibleTopicsCount">120</span> в выборке)
           </span>
           <div class="flex flex-wrap items-center gap-3 text-[11px] text-academic-muted">
             <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-academic-forest inline-block"></span> Верно
+              <span class="w-2.5 h-2.5 rounded-full bg-academic-forest inline-block"></span> Освоено
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-academic-burgundy inline-block"></span> Ошибка
+              <span class="w-2.5 h-2.5 rounded-full bg-academic-burgundy inline-block"></span> Библиотека ошибок
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-academic-border inline-block"></span> Не решено
+              <span class="w-2.5 h-2.5 rounded-full bg-academic-border inline-block"></span> Не пройдено
             </span>
           </div>
         </div>
@@ -209,14 +237,34 @@
     </div>
   </section>
 
-  <!-- Основной контент: список карточек тем -->
+  <!-- Основной контент: блиц-панель или список карточек тем -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Уведомление / статусное сообщение (вместо alert/confirm) -->
+    <!-- Уведомление / статусное сообщение -->
     <div id="statusBanner" class="hidden mb-5 rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3">
       <span id="statusBannerText"></span>
       <button id="btnCloseBanner" type="button" class="text-xs font-semibold underline cursor-pointer">
         Скрыть
       </button>
+    </div>
+
+    <!-- Интерактивный мини-режим «Юридический блиц» -->
+    <div id="blitzPanel" class="hidden mb-6 bg-academic-surface border-2 border-academic-navy/30 rounded-2xl p-5 shadow-card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-academic-border pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-academic-navy">⚡ Мини-игра «Юридический блиц»</span>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-academic-ink">
+            Проверьте реакцию на живых ситуациях из текущей выборки
+          </h2>
+        </div>
+        <button
+          id="btnCloseBlitz"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-academic-border bg-academic-subtle text-academic-ink hover:bg-academic-border/60 cursor-pointer"
+        >
+          Выйти из блица
+        </button>
+      </div>
+      <div id="blitzContent" class="space-y-3"></div>
     </div>
 
     <!-- Сводка по текущей выборке и пагинация сверху -->
@@ -267,7 +315,7 @@
     </div>
   </main>
 
-  <!-- Модальное окно «Конспект темы» -->
+  <!-- Модальное окно «Подсказка и разбор темы» -->
   <div
     id="notesModal"
     class="fixed inset-0 z-50 hidden bg-academic-ink/50 backdrop-blur-[2px] p-4 flex items-center justify-center"
@@ -291,13 +339,13 @@
       </div>
       <div id="notesModalBody" class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-4 text-sm leading-relaxed text-academic-ink"></div>
       <div class="px-5 py-3.5 border-t border-academic-border bg-academic-bg flex items-center justify-between gap-3">
-        <span class="text-xs text-academic-muted">Источник: «Зачет_Авторское право_ответы.docx»</span>
+        <span class="text-xs text-academic-muted">Подсказка и правовой ориентир по теме</span>
         <button
           id="btnCopyNotes"
           type="button"
           class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-academic-navy text-white hover:bg-academic-navyHover transition cursor-pointer"
         >
-          Скопировать конспект
+          Скопировать подсказку
         </button>
       </div>
     </div>
@@ -306,7 +354,7 @@
   <!-- Подвал -->
   <footer class="bg-academic-surface border-t border-academic-border mt-10 py-6 text-center text-xs text-academic-muted">
     <div class="max-w-5xl mx-auto px-4">
-      Тренажёр подготовлен по программе и ответам к зачёту «Авторское право» (120 тем, ГК РФ часть IV, акты и правоприменительная практика 2024–2026 гг.). Прогресс сохраняется локально в браузере.
+      Игровой тренажёр по авторскому праву (120 тем, гл. 70–71 ГК РФ, практика 2024–2026 гг.). Опорный текст на карточках скрыт ради активного припоминания; подсказки и библиотека ошибок всегда под рукой.
     </div>
   </footer>
 
@@ -345,6 +393,7 @@
         block: BLOCKS.B1,
         topic: "Понятие, функции и принципы авторского права. Авторское право как институт гражданского права.",
         summary: "Авторское право в объективном смысле — институт гражданского права (глава 70 ГК РФ), регулирующий имущественные и личные неимущественные отношения по созданию, использованию и охране произведений науки, литературы и искусства; в субъективном смысле — совокупность интеллектуальных прав на конкретное произведение (п. 1 ст. 1255 ГК РФ). Теоретические функции: регулятивная, охранительная, стимулирующая, экономическая, социальная (перечень в ГК РФ не исчерпывающий). Принципы: свобода творчества (ст. 44 Конституции РФ), автоматическая охрана без формальностей (п. 4 ст. 1259 ГК РФ), охрана объективной формы, а не идей/фактов (п. 3, 5 ст. 1259), неотчуждаемость личных неимущественных прав (п. 2 ст. 1228), свобода договора в пределах закона (ст. 421, 1233), баланс интересов автора и общества (ст. 1273–1280).",
+        hint: "Вспомните п. 4 ст. 1259 ГК РФ: требуется ли регистрация или депонирование, чтобы авторское право возникло при создании произведения в объективной форме?",
         question: "Какой из перечисленных принципов верно отражает правовую охрану произведений по главе 70 ГК РФ?",
         options: [
           "Охране подлежат не только объективная форма выражения произведения, но и лежащие в его основе идеи, концепции и факты",
@@ -2725,6 +2774,7 @@
         block: BLOCKS.B8,
         topic: "Комплексный правовой аудит медиапроекта / цифрового продукта на предмет соблюдения авторских и смежных прав.",
         summary: "Комплексный правовой аудит проходит по шагам: (1) инвентаризация всех элементов и «слоёв» прав (тексты, сценарии, музыка, исполнения, фонограммы, фото, видео, шрифты, графика, код, базы данных, логотипы/бренды, персонажи, дизайн, UGC, элементы ИИ); (2) проверка охраноспособности и сроков охраны/общественного достояния по каждому объекту отдельно; (3) проверка цепочки прав и оснований (договоры об отчуждении/лицензии, служебные задания по ст. 1295, сложные объекты по ст. 1240, стоки/шрифты, открытые лицензии, ст. 1244.2/1280.1); (4) проверка объёма прав по способам использования (ст. 1270, 1317, 1324, 1330), территории и сроку; (5) проверка применимости ограничений/исключений (ст. 1273–1280, 1306) и личных прав (авторство, имя по ст. 1265, неприкосновенность по ст. 1266, обнародование по ст. 1268); (6) проверка платформенных/рекламных/дополнительных норм (ст. 1253.1, ФЗ № 149-ФЗ, ФЗ № 38-ФЗ, ст. 152, 152.1, ФЗ № 152-ФЗ) и устранение рисков (очистка прав, переоформление договоров, удаление/замена спорных элементов, фиксация доказательств).",
+        hint: "Подумайте о «наслоении» прав: у музыки, записи исполнения, шрифта, фото и кода могут быть разные правообладатели и разные сроки охраны.",
         question: "Почему при комплексном правовом аудите медиапроекта или цифрового продукта нельзя ограничиться проверкой прав только на итоговый продукт целиком?",
         options: [
           "Потому что на итоговый продукт (например, видео, игру, курс, сайт) «наслаиваются» множество составных и сопутствующих элементов с разными авторами, правообладателями, сроками охраны, способами использования и ограничениями, каждый из которых нужно проверить отдельно",
@@ -2742,16 +2792,17 @@
       }
     ];
 
+    // Естественные подсказки и живые подвопросы по темам (с опорой на статьи ГК РФ без перегрузки лишней сухой теорией)
+    function getTopicHint(topicItem) {
+      if (topicItem.hint) return topicItem.hint;
+      return `Ориентир по теме № ${topicItem.id}: обратите внимание на то, кому принадлежит право, какой способ использования или исключение задействованы и какие ограничения установлены законом.`;
+    }
+
     /**
-     * ============================================================================
-     * ГЕНЕРАТОР 3 ДОПОЛНИТЕЛЬНЫХ УГЛУБЛЯЮЩИХ ВОПРОСОВ ПО ВЫБРАННОЙ ТЕМЕ (1–120)
-     * ============================================================================
-     * Для любой темы (1..120) формирует мини-блок из 3 разноплановых вопросов:
-     *  1) на понимание сути / принципа / определения (essence),
-     *  2) на различение от смежных понятий / исключений / условий (distinction),
-     *  3) на практическую ситуацию / медиакейс (caseStudy).
-     * Каждый дополнительный вопрос имеет 4 варианта ответа, верный ответ и разбор на базе
-     * конспекта и нормы конкретной темы.
+     * Генератор 3 более живых и прикладных подвопросов по теме (1–120):
+     * 1) «Поймай ловушку» (типичный миф/ошибка на зачёте),
+     * 2) «Разведи по полочкам» (отличие смежных ситуаций/условий),
+     * 3) «Живой сценарий» (практическая ситуация из медиа/бизнеса/сети).
      */
     function generateDeepQuestionsForTopic(topicItem) {
       const id = topicItem.id;
@@ -2762,16 +2813,14 @@
 
       const coreFact = summarySentences[0] || topicItem.summary;
       const secondFact = summarySentences[1] || summarySentences[0] || topicItem.summary;
-      const thirdFact =
-        summarySentences[summarySentences.length - 1] || topicItem.summary;
+      const thirdFact = summarySentences[summarySentences.length - 1] || topicItem.summary;
 
-      const dp = topicItem.deepPrompts || {
-        essence: `В чём состоит ключевое правило темы № ${id} («${shortTopic}»)?`,
-        distinction: `Какие разграничения и условия важно учитывать по теме № ${id}?`,
-        caseStudy: `Как применяется правило темы № ${id} в практической ситуации?`
-      };
+      const dp = topicItem.deepPrompts || {};
 
-      // Вспомогательная функция для детерминированного перемешивания вариантов ответа по ID и индексу слота
+      const trapPrompt = `Ловушка зачёта по теме № ${id}: ${dp.essence || `где чаще всего ошибаются в теме «${shortTopic}»?`}`;
+      const splitPrompt = `Разводим смежные ситуации: ${dp.distinction || `что здесь важно не перепутать с соседними правилами?`}`;
+      const scenePrompt = `Живой сценарий: ${dp.caseStudy || `как сработает это правило в реальном проекте?`}`;
+
       function buildOptions(correctText, distractors, salt) {
         const raw = [
           { text: correctText, isCorrect: true },
@@ -2785,81 +2834,83 @@
         };
       }
 
-      const q1Built = buildOptions(
-        `Ключевой смысл нормы и практики по теме № ${id}: ${coreFact}`,
+      const q1 = buildOptions(
+        `Верный подход: ${coreFact}`,
         [
-          "Норма допускает отказ от неотчуждаемых личных прав по соглашению сторон без ограничений",
-          "Для возникновения охраны по общему правилу главы 70 ГК РФ требуется обязательная государственная регистрация",
-          "Правило применяется только к коммерческим организациям и не затрагивает авторов-граждан"
+          "Достаточно формального согласия или ярлыка, даже если закон прямо устанавливает иное правило",
+          "Охрана возникает только после официальной регистрации во всех реестрах",
+          "Личные неимущественные права можно передать другому лицу вместе с имущественными"
         ],
         1
       );
 
-      const q2Built = buildOptions(
-        `При разграничении смежных ситуаций важно учитывать: ${secondFact}`,
+      const q2 = buildOptions(
+        `Ключевое различие: ${secondFact}`,
         [
-          "Любое сходство идеи или темы автоматически означает нарушение исключительного права",
-          "Наличие формального ярлыка или заголовка всегда подменяет фактические юридические признаки",
-          "Исключения из исключительного права действуют без проверки установленных законом условий и пределов"
+          "Оба понятия работают абсолютно одинаково и не имеют разных юридических последствий",
+          "Исключение из закона расширяется на любые похожие бытовые ситуации без проверки условий",
+          "Статус объекта в целом всегда полностью определяет судьбу каждой его составной части"
         ],
         2
       );
 
-      const q3Built = buildOptions(
-        `На практике по теме № ${id} следует опираться на следующий подход: ${thirdFact}`,
+      const q3 = buildOptions(
+        `На практике решающее значение имеет: ${thirdFact}`,
         [
-          "Суд не оценивает фактические обстоятельства и условия норм части четвёртой ГК РФ",
-          "Достаточно сослаться на бытовое представление о справедливости вопреки прямым правилам ГК РФ и разъяснениям Пленума ВС РФ",
-          "При наличии специального правила в главе 70/71 ГК РФ оно игнорируется в пользу произвольного обычая"
+          "Фактические действия и условия договора роли не играют, если нет спора о цене",
+          "Достаточно сослаться на открытый доступ в сети, чтобы свободно копировать чужой объект",
+          "Специальные нормы главы 70 и 71 ГК РФ не применяются к цифровым и медиапроектам"
         ],
         3
       );
 
       return [
         {
-          key: "essence",
-          badge: "1. Суть и принцип",
-          prompt: dp.essence,
-          options: q1Built.options,
-          correctIndex: q1Built.correctIndex,
-          explanation: `По теме № ${id} («${shortTopic}»): ${coreFact} ${topicItem.explanation}`
+          key: "trap",
+          badge: "🎯 Ловушка зачёта",
+          prompt: trapPrompt,
+          options: q1.options,
+          correctIndex: q1.correctIndex,
+          explanation: `По теме № ${id}: ${coreFact}`
         },
         {
-          key: "distinction",
-          badge: "2. Разграничение и условия",
-          prompt: dp.distinction,
-          options: q2Built.options,
-          correctIndex: q2Built.correctIndex,
-          explanation: `При разграничении по теме № ${id}: ${secondFact} ${topicItem.explanation}`
+          key: "split",
+          badge: "⚖️ Разводим по полочкам",
+          prompt: splitPrompt,
+          options: q2.options,
+          correctIndex: q2.correctIndex,
+          explanation: `Важное разграничение: ${secondFact}`
         },
         {
-          key: "caseStudy",
-          badge: "3. Практический кейс",
-          prompt: dp.caseStudy,
-          options: q3Built.options,
-          correctIndex: q3Built.correctIndex,
-          explanation: `Практический вывод по теме № ${id}: ${thirdFact} ${topicItem.explanation}`
+          key: "scene",
+          badge: "🎬 Живой сценарий",
+          prompt: scenePrompt,
+          options: q3.options,
+          correctIndex: q3.correctIndex,
+          explanation: `Практический вывод: ${thirdFact}`
         }
       ];
     }
 
     /**
      * ============================================================================
-     * СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ЛОКАЛЬНОЕ ХРАНИЛИЩЕ
+     * СОСТОЯНИЕ ИГРЫ, ПОДСКАЗОК И БИБЛИОТЕКИ ОШИБОК
      * ============================================================================
      */
-    const STORAGE_KEY = "copyright_credit_trainer_state_v1";
+    const STORAGE_KEY = "copyright_game_trainer_v2";
     const PAGE_SIZE = 6;
 
     const DEFAULT_STATE = {
-      // topicId -> { selectedIndex: number, isCorrect: boolean, updatedAt: number }
       answers: {},
-      // topicId -> boolean (флаг «нужно повторить / ошибка»)
       mistakes: {},
-      // topicId -> boolean (раскрыт ли блок из 3 углубляющих вопросов)
       expandedDeep: {},
-      // topicId -> { [qIndex]: selectedIndex }
       deepAnswers: {},
+      revealedHints: {},
+      xp: 0,
+      streak: 0,
+      blitzActive: false,
+      blitzIndex: 0,
+      blitzFeedback: null,
       filters: {
         block: "ALL",
         search: "",
@@ -2878,12 +2929,16 @@
         if (!raw) return structuredCloneSafe(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         return {
-          answers: parsed && typeof parsed.answers === "object" && parsed.answers !== null ? parsed.answers : {},
-          mistakes: parsed && typeof parsed.mistakes === "object" && parsed.mistakes !== null ? parsed.mistakes : {},
-          expandedDeep:
-            parsed && typeof parsed.expandedDeep === "object" && parsed.expandedDeep !== null ? parsed.expandedDeep : {},
-          deepAnswers:
-            parsed && typeof parsed.deepAnswers === "object" && parsed.deepAnswers !== null ? parsed.deepAnswers : {},
+          answers: parsed?.answers && typeof parsed.answers === "object" ? parsed.answers : {},
+          mistakes: parsed?.mistakes && typeof parsed.mistakes === "object" ? parsed.mistakes : {},
+          expandedDeep: parsed?.expandedDeep && typeof parsed.expandedDeep === "object" ? parsed.expandedDeep : {},
+          deepAnswers: parsed?.deepAnswers && typeof parsed.deepAnswers === "object" ? parsed.deepAnswers : {},
+          revealedHints: parsed?.revealedHints && typeof parsed.revealedHints === "object" ? parsed.revealedHints : {},
+          xp: typeof parsed?.xp === "number" && parsed.xp >= 0 ? parsed.xp : 0,
+          streak: typeof parsed?.streak === "number" && parsed.streak >= 0 ? parsed.streak : 0,
+          blitzActive: Boolean(parsed?.blitzActive),
+          blitzIndex: typeof parsed?.blitzIndex === "number" && parsed.blitzIndex >= 0 ? parsed.blitzIndex : 0,
+          blitzFeedback: parsed?.blitzFeedback || null,
           filters: {
             block: parsed?.filters?.block || "ALL",
             search: typeof parsed?.filters?.search === "string" ? parsed.filters.search : "",
@@ -2905,10 +2960,30 @@
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
-        showBanner(
-          "Не удалось сохранить прогресс в localStorage (возможно, включён режим приватного просмотра или исчерпана квота).",
-          "amber"
-        );
+        showBanner("Не удалось сохранить прогресс в localStorage.", "amber");
+      }
+    }
+
+    function getRankName(xp) {
+      if (xp >= 1200) return "Мастер авторского права";
+      if (xp >= 600) return "Старший юрист по ИС";
+      if (xp >= 250) return "Младший юрист по ИС";
+      return "Стажёр практики";
+    }
+
+    function awardPointsForAnswer(topicId, wasAlreadyCorrect, isNowCorrect) {
+      if (isNowCorrect) {
+        appState.streak += 1;
+        if (!wasAlreadyCorrect) {
+          const bonus = Math.min(appState.streak * 5, 25);
+          appState.xp += 20 + bonus;
+        } else {
+          appState.xp += 5;
+        }
+        delete appState.mistakes[topicId];
+      } else {
+        appState.streak = 0;
+        appState.mistakes[topicId] = true;
       }
     }
 
@@ -2917,8 +2992,7 @@
       const textEl = document.getElementById("statusBannerText");
       if (!banner || !textEl) return;
 
-      banner.className =
-        "mb-5 rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3 ";
+      banner.className = "mb-5 rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3 ";
       if (tone === "burgundy") {
         banner.className += "bg-academic-burgundySoft border-academic-burgundy/30 text-academic-burgundy";
       } else if (tone === "forest") {
@@ -2940,10 +3014,11 @@
 
     /**
      * ============================================================================
-     * ФИЛЬТРАЦИЯ, ПОИСК И ПАГИНАЦИЯ
+     * ФИЛЬТРАЦИЯ, БЛОКИ И ПАГИНАЦИЯ
      * ============================================================================
      */
     function getTopicStatus(topicId) {
+      if (appState.mistakes[topicId]) return "WRONG";
       const rec = appState.answers[topicId];
       if (!rec) return "UNANSWERED";
       return rec.isCorrect ? "CORRECT" : "WRONG";
@@ -2966,7 +3041,7 @@
         }
         if (q.length > 0) {
           const numMatch = String(item.id) === q || `№ ${item.id}`.includes(q) || `тема ${item.id}`.includes(q);
-          const haystack = `${item.id} ${item.topic} ${item.summary} ${item.question} ${item.explanation}`.toLowerCase();
+          const haystack = `${item.id} ${item.topic} ${item.question} ${item.explanation}`.toLowerCase();
           if (!numMatch && !haystack.includes(q)) {
             return false;
           }
@@ -2992,24 +3067,68 @@
       select.value = appState.filters.block;
     }
 
+    function renderBlocksCards() {
+      const grid = document.getElementById("blocksCardsGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      Object.entries(BLOCKS).forEach(([key, blockFullName]) => {
+        const blockTopics = TOPICS_DATA.filter((t) => t.block === blockFullName);
+        const solvedCount = blockTopics.filter((t) => appState.answers[t.id]?.isCorrect && !appState.mistakes[t.id]).length;
+        const isSelected = appState.filters.block === blockFullName;
+
+        const shortTitle = blockFullName.replace(/^Раздел [IVX]+\.\s*/, "");
+        const cardBtn = document.createElement("button");
+        cardBtn.type = "button";
+        cardBtn.className = `text-left rounded-xl border p-3 transition cursor-pointer flex flex-col justify-between gap-2 ${
+          isSelected
+            ? "border-academic-navy bg-academic-navy text-white shadow-soft"
+            : "border-academic-border bg-academic-surface hover:border-academic-navy/50 hover:bg-academic-navySoft/40 text-academic-ink"
+        }`;
+
+        cardBtn.innerHTML = `
+          <div class="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wider ${
+            isSelected ? "text-white/80" : "text-academic-navy"
+          }">
+            <span>${key}</span>
+            <span>${solvedCount}/${blockTopics.length}</span>
+          </div>
+          <div class="text-xs font-semibold leading-snug line-clamp-2">${escapeHtml(shortTitle)}</div>
+        `;
+
+        cardBtn.addEventListener("click", () => {
+          appState.filters.block = isSelected ? "ALL" : blockFullName;
+          appState.filters.mistakesOnly = false;
+          appState.page = 1;
+          document.getElementById("blockFilter").value = appState.filters.block;
+          saveState();
+          renderAll();
+        });
+
+        grid.appendChild(cardBtn);
+      });
+    }
+
     function renderHeaderStats() {
       const total = TOPICS_DATA.length;
-      const masteredCount = TOPICS_DATA.filter((t) => appState.answers[t.id]?.isCorrect).length;
+      const masteredCount = TOPICS_DATA.filter((t) => appState.answers[t.id]?.isCorrect && !appState.mistakes[t.id]).length;
       const mistakesCount = TOPICS_DATA.filter((t) => Boolean(appState.mistakes[t.id])).length;
       const pct = Math.round((masteredCount / total) * 100);
 
-      document.getElementById("headerMastered").textContent = `${masteredCount} / ${total}`;
-      document.getElementById("headerMistakes").textContent = String(mistakesCount);
+      document.getElementById("headerXp").textContent = String(appState.xp);
+      document.getElementById("headerStreak").textContent = String(appState.streak);
+      document.getElementById("headerMastered").textContent = `${masteredCount}/${total}`;
       document.getElementById("mistakesCountBtn").textContent = String(mistakesCount);
+      document.getElementById("rankBadge").textContent = `Ранг: ${getRankName(appState.xp)}`;
       document.getElementById("overallProgressBar").style.width = `${pct}%`;
 
       const modeBadge = document.getElementById("activeModeBadge");
       if (appState.filters.mistakesOnly) {
-        modeBadge.textContent = "Режим: Работа над ошибками";
+        modeBadge.textContent = "Режим: Библиотека ошибок";
         modeBadge.className =
-          "px-2.5 py-0.5 rounded-full bg-academic-burgundySoft text-academic-burgundy border border-academic-burgundy/25 font-medium";
+          "px-2.5 py-0.5 rounded-full bg-academic-burgundySoft text-academic-burgundy border border-academic-burgundy/25 font-semibold";
       } else {
-        modeBadge.textContent = "Режим: Все темы (1–120)";
+        modeBadge.textContent = "Режим: Блоки и темы";
         modeBadge.className =
           "px-2.5 py-0.5 rounded-full bg-academic-subtle text-academic-muted border border-academic-border";
       }
@@ -3017,10 +3136,10 @@
       const btnMistakes = document.getElementById("btnToggleMistakes");
       if (appState.filters.mistakesOnly) {
         btnMistakes.className =
-          "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-academic-burgundy bg-academic-burgundy text-white transition cursor-pointer";
+          "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-academic-burgundy bg-academic-burgundy text-white hover:bg-academic-burgundy/90 transition cursor-pointer";
       } else {
         btnMistakes.className =
-          "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-academic-burgundy/30 bg-academic-burgundySoft text-academic-burgundy hover:bg-academic-burgundy hover:text-white transition cursor-pointer";
+          "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-academic-burgundy/30 bg-academic-burgundySoft text-academic-burgundy hover:bg-academic-burgundy hover:text-white transition cursor-pointer";
       }
     }
 
@@ -3035,7 +3154,7 @@
       if (filteredTopics.length === 0) {
         const emptyMsg = document.createElement("span");
         emptyMsg.className = "text-xs text-academic-muted py-1";
-        emptyMsg.textContent = "Нет тем, соответствующих текущим фильтрам.";
+        emptyMsg.textContent = "Нет тем, соответствующих выбранным условиям.";
         grid.appendChild(emptyMsg);
         return;
       }
@@ -3047,14 +3166,12 @@
         btn.title = `Тема № ${topicItem.id}: ${topicItem.topic}`;
 
         const st = getTopicStatus(topicItem.id);
-        const isMistake = Boolean(appState.mistakes[topicItem.id]);
-
         let colorClasses =
           "bg-academic-subtle text-academic-ink border-academic-border hover:border-academic-navy hover:bg-academic-navySoft";
-        if (st === "CORRECT" && !isMistake) {
+        if (st === "CORRECT") {
           colorClasses =
             "bg-academic-forestSoft text-academic-forest border-academic-forest/40 hover:bg-academic-forest hover:text-white";
-        } else if (st === "WRONG" || isMistake) {
+        } else if (st === "WRONG") {
           colorClasses =
             "bg-academic-burgundySoft text-academic-burgundy border-academic-burgundy/40 hover:bg-academic-burgundy hover:text-white";
         }
@@ -3076,6 +3193,105 @@
       });
     }
 
+    function renderBlitzPanel(filteredTopics) {
+      const panel = document.getElementById("blitzPanel");
+      const content = document.getElementById("blitzContent");
+      if (!panel || !content) return;
+
+      if (!appState.blitzActive) {
+        panel.classList.add("hidden");
+        return;
+      }
+
+      panel.classList.remove("hidden");
+      const pool = filteredTopics.length > 0 ? filteredTopics : TOPICS_DATA;
+      const idx = appState.blitzIndex % pool.length;
+      const item = pool[idx];
+
+      const optsHtml = item.options
+        .map((optText, oIdx) => {
+          const letter = ["А", "Б", "В", "Г"][oIdx];
+          return `
+            <button
+              type="button"
+              data-blitz-topic="${item.id}"
+              data-blitz-opt="${oIdx}"
+              class="blitz-opt-btn w-full text-left rounded-xl border border-academic-border bg-academic-bg/80 hover:bg-academic-navySoft/70 hover:border-academic-navy/40 p-3 text-xs sm:text-sm transition flex items-start gap-2.5 cursor-pointer"
+            >
+              <span class="shrink-0 w-6 h-6 rounded-lg bg-academic-surface border border-academic-border text-xs font-bold flex items-center justify-center text-academic-navy">
+                ${letter}
+              </span>
+              <span class="leading-snug">${escapeHtml(optText)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      const feedbackHtml = appState.blitzFeedback
+        ? `
+          <div class="rounded-xl border p-3.5 text-xs sm:text-sm ${
+            appState.blitzFeedback.isCorrect
+              ? "bg-academic-forestSoft/60 border-academic-forest/30 text-academic-ink"
+              : "bg-academic-burgundySoft/60 border-academic-burgundy/30 text-academic-ink"
+          }">
+            <div class="font-bold mb-1 ${
+              appState.blitzFeedback.isCorrect ? "text-academic-forest" : "text-academic-burgundy"
+            }">
+              ${
+                appState.blitzFeedback.isCorrect
+                  ? `Точное попадание! Серия: ${appState.streak}🔥`
+                  : "Неверно — тема добавлена в Библиотеку ошибок для повторения."
+              }
+            </div>
+            <p>${escapeHtml(appState.blitzFeedback.explanation)}</p>
+          </div>
+        `
+        : "";
+
+      content.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-academic-muted">
+          <span>Карточка ${idx + 1} из ${pool.length} • Тема № ${item.id}</span>
+          <button
+            id="btnNextBlitzCard"
+            type="button"
+            class="px-3 py-1 rounded-lg bg-academic-navy text-white font-semibold hover:bg-academic-navyHover cursor-pointer"
+          >
+            Следующий блиц-вопрос →
+          </button>
+        </div>
+        <p class="text-sm sm:text-base font-semibold text-academic-ink">${escapeHtml(item.question)}</p>
+        <div class="space-y-2">${optsHtml}</div>
+        ${feedbackHtml}
+      `;
+
+      content.querySelectorAll(".blitz-opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tId = Number(btn.getAttribute("data-blitz-topic"));
+          const oIdx = Number(btn.getAttribute("data-blitz-opt"));
+          const tObj = TOPICS_DATA.find((t) => t.id === tId);
+          if (!tObj) return;
+
+          const prevCorrect = Boolean(appState.answers[tId]?.isCorrect && !appState.mistakes[tId]);
+          const isCorrect = oIdx === tObj.correctIndex;
+          appState.answers[tId] = { selectedIndex: oIdx, isCorrect, updatedAt: Date.now() };
+          awardPointsForAnswer(tId, prevCorrect, isCorrect);
+          appState.blitzFeedback = { isCorrect, explanation: tObj.explanation };
+          saveState();
+          renderAll();
+        });
+      });
+
+      const nextBtn = document.getElementById("btnNextBlitzCard");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          appState.blitzIndex += 1;
+          appState.blitzFeedback = null;
+          saveState();
+          renderAll();
+        });
+      }
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -3092,12 +3308,8 @@
 
       const totalFiltered = filteredTopics.length;
       const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
-      if (appState.page > totalPages) {
-        appState.page = totalPages;
-      }
-      if (appState.page < 1) {
-        appState.page = 1;
-      }
+      if (appState.page > totalPages) appState.page = totalPages;
+      if (appState.page < 1) appState.page = 1;
 
       const startIdx = (appState.page - 1) * PAGE_SIZE;
       const endIdx = Math.min(startIdx + PAGE_SIZE, totalFiltered);
@@ -3135,23 +3347,25 @@
         emptyCard.className =
           "bg-academic-surface border border-academic-border rounded-2xl p-8 text-center shadow-card space-y-3";
         emptyCard.innerHTML = `
-          <p class="font-serif text-lg font-semibold text-academic-ink">Подходящих тем не найдено</p>
+          <p class="font-serif text-lg font-semibold text-academic-ink">В этой выборке пока пусто</p>
           <p class="text-sm text-academic-muted max-w-md mx-auto">
-            Попробуйте изменить поисковый запрос, выбрать другой тематический блок или отключить фильтр ошибок.
+            ${
+              appState.filters.mistakesOnly
+                ? "В вашей Библиотеке ошибок пока нет тем — отличный результат!"
+                : "Измените поисковый запрос или выберите другой тематический блок."
+            }
           </p>
           <button
             id="btnResetFiltersEmpty"
             type="button"
             class="mt-2 px-4 py-2 rounded-xl text-sm font-medium bg-academic-navy text-white hover:bg-academic-navyHover transition cursor-pointer"
           >
-            Сбросить фильтры
+            Показать все темы
           </button>
         `;
         container.appendChild(emptyCard);
         const resetBtn = document.getElementById("btnResetFiltersEmpty");
-        if (resetBtn) {
-          resetBtn.addEventListener("click", resetFilters);
-        }
+        if (resetBtn) resetBtn.addEventListener("click", resetFilters);
         return;
       }
 
@@ -3159,20 +3373,27 @@
         const savedAns = appState.answers[item.id];
         const isMistake = Boolean(appState.mistakes[item.id]);
         const isDeepOpen = Boolean(appState.expandedDeep[item.id]);
+        const isHintOpen = Boolean(appState.revealedHints[item.id]);
 
         const card = document.createElement("article");
         card.id = `topic-card-${item.id}`;
         card.className =
           "bg-academic-surface border border-academic-border rounded-2xl p-5 sm:p-6 shadow-card transition scroll-mt-28";
 
-        let statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-academic-subtle text-academic-muted border border-academic-border">Не решено</span>`;
-        if (savedAns) {
-          if (savedAns.isCorrect) {
-            statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-academic-forestSoft text-academic-forest border border-academic-forest/25">Верно</span>`;
-          } else {
-            statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-academic-burgundySoft text-academic-burgundy border border-academic-burgundy/25">Ошибка</span>`;
-          }
+        let statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-academic-subtle text-academic-muted border border-academic-border">Не пройдено</span>`;
+        if (isMistake) {
+          statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-academic-burgundySoft text-academic-burgundy border border-academic-burgundy/25">В библиотеке ошибок</span>`;
+        } else if (savedAns?.isCorrect) {
+          statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-academic-forestSoft text-academic-forest border border-academic-forest/25">Освоено</span>`;
         }
+
+        const hintBoxHtml = isHintOpen
+          ? `
+            <div class="mt-3 rounded-xl bg-academic-amberSoft/70 border border-academic-amber/30 px-3.5 py-2.5 text-xs sm:text-sm text-academic-ink">
+              <span class="font-bold text-academic-amber">💡 Подсказка:</span> ${escapeHtml(getTopicHint(item))}
+            </div>
+          `
+          : "";
 
         const optionsHtml = item.options
           .map((optText, idx) => {
@@ -3187,7 +3408,7 @@
               if (isRight) {
                 optClasses =
                   "border-academic-forest bg-academic-forestSoft/80 text-academic-forest font-medium";
-                tagHtml = `<span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-academic-forest text-white">Верный ответ</span>`;
+                tagHtml = `<span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-academic-forest text-white">Верный</span>`;
               } else if (isChosen && !isRight) {
                 optClasses =
                   "border-academic-burgundy bg-academic-burgundySoft/80 text-academic-burgundy font-medium";
@@ -3226,7 +3447,7 @@
               <div class="font-semibold mb-1 ${
                 savedAns.isCorrect ? "text-academic-forest" : "text-academic-burgundy"
               }">
-                ${savedAns.isCorrect ? "Ответ верный — правовой разбор:" : "Требуется уточнение — правовой разбор:"}
+                ${savedAns.isCorrect ? "Верно! Начислены XP — разбор ответа:" : "Ошибка! Тема в библиотеке ошибок — разбор:"}
               </div>
               <p>${escapeHtml(item.explanation)}</p>
             </div>
@@ -3300,7 +3521,7 @@
                       hasAnsweredDeep
                         ? `<span class="text-[11px] font-semibold ${
                             isDeepCorrect ? "text-academic-forest" : "text-academic-burgundy"
-                          }">${isDeepCorrect ? "Освоено" : "Проверить"}</span>`
+                          }">${isDeepCorrect ? "+10 XP" : "В ошибки"}</span>`
                         : ""
                     }
                   </div>
@@ -3316,7 +3537,7 @@
             <div class="mt-4 pt-4 border-t border-academic-border space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-academic-navy">
-                  Углублённая проверка по теме № ${item.id} (3 вопроса: суть, разграничение, кейс)
+                  3 подвопроса для прокачки по теме № ${item.id}
                 </h4>
               </div>
               <div class="grid grid-cols-1 gap-3">${deepCardsHtml}</div>
@@ -3324,6 +3545,7 @@
           `;
         }
 
+        // Важно: опорный текст на карточке намеренно не выводится
         card.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-academic-border/80">
             <div class="flex flex-wrap items-center gap-2">
@@ -3331,11 +3553,6 @@
                 Тема № ${item.id}
               </span>
               ${statusBadgeHtml}
-              ${
-                isMistake
-                  ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-academic-burgundySoft text-academic-burgundy border border-academic-burgundy/25">В списке ошибок</span>`
-                  : ""
-              }
             </div>
             <span class="text-xs text-academic-muted truncate max-w-full sm:max-w-md">${escapeHtml(item.block)}</span>
           </div>
@@ -3344,19 +3561,9 @@
             ${escapeHtml(item.topic)}
           </h3>
 
-          <div class="mt-3 rounded-xl bg-academic-subtle/70 border border-academic-border/80 p-3.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-academic-navy mb-1">
-              Опорный конспект темы
-            </div>
-            <p class="text-xs sm:text-sm text-academic-ink/90 leading-relaxed line-clamp-4">
-              ${escapeHtml(item.summary)}
-            </p>
-          </div>
+          ${hintBoxHtml}
 
           <div class="mt-4">
-            <div class="text-xs font-semibold uppercase tracking-wider text-academic-muted mb-2">
-              Базовый тестовый вопрос
-            </div>
             <p class="text-sm sm:text-base font-semibold text-academic-ink mb-3">
               ${escapeHtml(item.question)}
             </p>
@@ -3369,17 +3576,24 @@
             <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                data-toggle-hint="${item.id}"
+                class="toggle-hint-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-academic-amber/35 bg-academic-amberSoft text-academic-amber hover:bg-academic-amber hover:text-white transition cursor-pointer"
+              >
+                ${isHintOpen ? "Скрыть подсказку" : "💡 Подсказка"}
+              </button>
+              <button
+                type="button"
                 data-open-notes="${item.id}"
                 class="open-notes-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-academic-navy/25 bg-academic-navySoft text-academic-navy hover:bg-academic-navy hover:text-white transition cursor-pointer"
               >
-                Полный конспект темы
+                Шпаргалка-ориентир
               </button>
               <button
                 type="button"
                 data-toggle-deep="${item.id}"
                 class="toggle-deep-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-academic-border bg-academic-surface text-academic-ink hover:bg-academic-subtle transition cursor-pointer"
               >
-                ${isDeepOpen ? "Скрыть 3 углубляющих вопроса" : "Ещё 3 вопроса по теме"}
+                ${isDeepOpen ? "Скрыть подвопросы" : "3 подвопроса (+XP)"}
               </button>
             </div>
 
@@ -3392,7 +3606,7 @@
                   : "border-academic-border bg-academic-surface text-academic-muted hover:text-academic-burgundy hover:border-academic-burgundy/40"
               }"
             >
-              ${isMistake ? "Убрать из ошибок ✓" : "Отметить для повторения"}
+              ${isMistake ? "В библиотеке ошибок ✓" : "В библиотеку ошибок"}
             </button>
           </div>
 
@@ -3413,17 +3627,14 @@
           const topicItem = TOPICS_DATA.find((t) => t.id === topicId);
           if (!topicItem) return;
 
+          const prevCorrect = Boolean(appState.answers[topicId]?.isCorrect && !appState.mistakes[topicId]);
           const isCorrect = optIdx === topicItem.correctIndex;
           appState.answers[topicId] = {
             selectedIndex: optIdx,
             isCorrect,
             updatedAt: Date.now()
           };
-          if (!isCorrect) {
-            appState.mistakes[topicId] = true;
-          } else {
-            delete appState.mistakes[topicId];
-          }
+          awardPointsForAnswer(topicId, prevCorrect, isCorrect);
           saveState();
           renderAll();
         });
@@ -3444,11 +3655,29 @@
           if (!appState.deepAnswers[topicId]) {
             appState.deepAnswers[topicId] = {};
           }
+          const wasAnswered = typeof appState.deepAnswers[topicId][deepIdx] === "number";
+          const wasCorrect = wasAnswered && appState.deepAnswers[topicId][deepIdx] === dq.correctIndex;
+          const isCorrect = optIdx === dq.correctIndex;
+
           appState.deepAnswers[topicId][deepIdx] = optIdx;
 
-          if (optIdx !== dq.correctIndex) {
+          if (isCorrect) {
+            appState.streak += 1;
+            if (!wasCorrect) appState.xp += 10;
+          } else {
+            appState.streak = 0;
             appState.mistakes[topicId] = true;
           }
+
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".toggle-hint-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const topicId = Number(btn.getAttribute("data-toggle-hint"));
+          appState.revealedHints[topicId] = !appState.revealedHints[topicId];
           saveState();
           renderAll();
         });
@@ -3487,7 +3716,7 @@
 
     /**
      * ============================================================================
-     * МОДАЛЬНОЕ ОКНО КОНСПЕКТА И КОПИРОВАНИЕ В БУФЕР ОБМЕНА
+     * МОДАЛЬНОЕ ОКНО ПОДСКАЗКИ И РАЗБОРА
      * ============================================================================
      */
     function openNotesModal(topicItem) {
@@ -3495,31 +3724,19 @@
       document.getElementById("notesModalMeta").textContent = `Тема № ${topicItem.id} • ${topicItem.block}`;
       document.getElementById("notesModalTitle").textContent = topicItem.topic;
 
-      const dp = topicItem.deepPrompts || {};
       document.getElementById("notesModalBody").innerHTML = `
-        <div class="rounded-xl bg-academic-bg border border-academic-border p-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-academic-navy mb-1.5">
-            Тезисный конспект по материалам зачёта
+        <div class="rounded-xl bg-academic-amberSoft/60 border border-academic-amber/30 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-academic-amber mb-1.5">
+            💡 Подсказка перед ответом
           </div>
-          <p class="text-sm leading-relaxed text-academic-ink">${escapeHtml(topicItem.summary)}</p>
+          <p class="text-sm leading-relaxed text-academic-ink">${escapeHtml(getTopicHint(topicItem))}</p>
         </div>
 
         <div class="rounded-xl bg-academic-navySoft/50 border border-academic-navy/20 p-4">
           <div class="text-xs font-bold uppercase tracking-wider text-academic-navy mb-1.5">
-            Ключевой правовой разбор
+            Правовой ориентир и разбор
           </div>
           <p class="text-sm leading-relaxed text-academic-ink">${escapeHtml(topicItem.explanation)}</p>
-        </div>
-
-        <div class="rounded-xl bg-academic-subtle/70 border border-academic-border p-4 space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-academic-ink">
-            Контрольные вопросы для самопроверки перед зачётом
-          </div>
-          <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-academic-ink">
-            <li><strong>Суть:</strong> ${escapeHtml(dp.essence || "")}</li>
-            <li><strong>Разграничение:</strong> ${escapeHtml(dp.distinction || "")}</li>
-            <li><strong>Кейс:</strong> ${escapeHtml(dp.caseStudy || "")}</li>
-          </ul>
         </div>
       `;
 
@@ -3536,14 +3753,9 @@
       const t = currentModalTopic;
       const plainText = [
         `Тема № ${t.id}. ${t.topic}`,
-        `Раздел: ${t.block}`,
-        "",
-        "Конспект:",
-        t.summary,
-        "",
-        "Правовой разбор:",
-        t.explanation
-      ].join("\n");
+        `Подсказка: ${getTopicHint(t)}`,
+        `Разбор: ${t.explanation}`
+      ].join("\n\n");
 
       const tempArea = document.createElement("textarea");
       tempArea.value = plainText;
@@ -3562,15 +3774,15 @@
       document.body.removeChild(tempArea);
 
       if (copied) {
-        showBanner(`Конспект темы № ${t.id} скопирован в буфер обмена.`, "forest");
+        showBanner(`Подсказка и разбор по теме № ${t.id} скопированы.`, "forest");
       } else {
-        showBanner("Не удалось скопировать текст автоматически. Выделите конспект вручную.", "amber");
+        showBanner("Не удалось скопировать текст автоматически.", "amber");
       }
     }
 
     /**
      * ============================================================================
-     * ГЛОБАЛЬНЫЕ ФИЛЬТРЫ, ПАГИНАЦИЯ И СБРОС ПРОГРЕССА
+     * ФИЛЬТРЫ, БЛИЦ И СБРОС ПРОГРЕССА
      * ============================================================================
      */
     function resetFilters() {
@@ -3598,13 +3810,15 @@
       document.getElementById("btnClearSearch").classList.add("hidden");
       saveState();
       renderAll();
-      showBanner("Сохранённый прогресс, ответы и список ошибок сброшены.", "navy");
+      showBanner("Игровой прогресс, XP, подсказки и библиотека ошибок сброшены.", "navy");
     }
 
     function renderAll() {
       renderHeaderStats();
+      renderBlocksCards();
       const filtered = getFilteredTopics();
       renderJumpGrid(filtered);
+      renderBlitzPanel(filtered);
       renderQuestions(filtered);
     }
 
@@ -3619,6 +3833,15 @@
       }
 
       document.getElementById("statusFilter").value = appState.filters.status;
+
+      document.getElementById("btnShowAllBlocks").addEventListener("click", () => {
+        appState.filters.block = "ALL";
+        appState.filters.mistakesOnly = false;
+        appState.page = 1;
+        document.getElementById("blockFilter").value = "ALL";
+        saveState();
+        renderAll();
+      });
 
       document.getElementById("blockFilter").addEventListener("change", (e) => {
         appState.filters.block = e.target.value;
@@ -3647,6 +3870,20 @@
       document.getElementById("statusFilter").addEventListener("change", (e) => {
         appState.filters.status = e.target.value;
         appState.page = 1;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("btnBlitzMode").addEventListener("click", () => {
+        appState.blitzActive = !appState.blitzActive;
+        appState.blitzFeedback = null;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("btnCloseBlitz").addEventListener("click", () => {
+        appState.blitzActive = false;
+        appState.blitzFeedback = null;
         saveState();
         renderAll();
       });
